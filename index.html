@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CinemaKu - Nonton Film Online</title>
+<style>
+    body {
+        margin: 0;
+        font-family: 'Poppins', sans-serif;
+        background-color: #111;
+        color: white;
+    }
+    header {
+        background: #e50914;
+        padding: 15px;
+        text-align: center;
+        font-size: 24px;
+        font-weight: bold;
+    }
+    .container {
+        padding: 20px;
+    }
+    .film-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 20px;
+    }
+    .film-card {
+        background: #222;
+        border-radius: 8px;
+        overflow: hidden;
+        text-align: center;
+        transition: transform 0.3s;
+    }
+    .film-card:hover {
+        transform: scale(1.05);
+    }
+    .film-card img {
+        width: 100%;
+        height: 250px;
+        object-fit: cover;
+    }
+    .film-card h4 {
+        margin: 10px 0;
+        font-size: 16px;
+    }
+    button {
+        padding: 8px 12px;
+        border: none;
+        cursor: pointer;
+        background: #e50914;
+        color: white;
+        border-radius: 5px;
+        margin: 5px;
+    }
+    button:hover {
+        background: #b00610;
+    }
+    /* Modal */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0; top: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.8);
+        justify-content: center;
+        align-items: center;
+    }
+    .modal-content {
+        background: #222;
+        padding: 20px;
+        border-radius: 8px;
+        max-width: 500px;
+        width: 90%;
+    }
+    input, textarea {
+        width: 100%;
+        padding: 8px;
+        margin-top: 5px;
+        margin-bottom: 10px;
+        border: none;
+        border-radius: 5px;
+    }
+    video {
+        width: 100%;
+        margin-top: 10px;
+        border-radius: 8px;
+    }
+</style>
+</head>
+<body>
+
+<header>
+    🎬 CinemaKu - Nonton Film Online
+</header>
+
+<div class="container">
+    <button onclick="openAddModal()">➕ Tambah Film</button>
+    <div class="film-grid" id="filmGrid">
+        <!-- Film akan muncul di sini -->
+    </div>
+</div>
+
+<!-- Modal Tambah Film -->
+<div class="modal" id="addModal">
+    <div class="modal-content">
+        <h3>Tambah Film</h3>
+        <input type="text" id="filmTitle" placeholder="Judul Film">
+        <input type="text" id="filmPoster" placeholder="URL Poster Film">
+        <input type="file" id="filmFile" accept="video/*">
+        <textarea id="filmDesc" placeholder="Deskripsi Film"></textarea>
+        <button onclick="addFilm()">Simpan</button>
+        <button onclick="closeAddModal()">Batal</button>
+    </div>
+</div>
+
+<!-- Modal Player -->
+<div class="modal" id="playerModal">
+    <div class="modal-content" id="playerContent">
+        <h3 id="playerTitle"></h3>
+        <video id="playerVideo" controls></video>
+        <p id="playerDesc"></p>
+        <button onclick="closePlayer()">Tutup</button>
+    </div>
+</div>
+
+<script>
+    let films = [];
+
+    function openAddModal() {
+        document.getElementById("addModal").style.display = "flex";
+    }
+
+    function closeAddModal() {
+        document.getElementById("addModal").style.display = "none";
+    }
+
+    function addFilm() {
+        let title = document.getElementById("filmTitle").value;
+        let poster = document.getElementById("filmPoster").value;
+        let file = document.getElementById("filmFile").files[0];
+        let desc = document.getElementById("filmDesc").value;
+
+        if (!title || !poster || !file) {
+            alert("Lengkapi semua data film!");
+            return;
+        }
+
+        let fileURL = URL.createObjectURL(file);
+
+        films.push({ title, poster, video: fileURL, desc });
+        renderFilms();
+        closeAddModal();
+    }
+
+    function renderFilms() {
+        let grid = document.getElementById("filmGrid");
+        grid.innerHTML = "";
+        films.forEach((film, index) => {
+            grid.innerHTML += `
+                <div class="film-card">
+                    <img src="${film.poster}" alt="${film.title}">
+                    <h4>${film.title}</h4>
+                    <button onclick="playFilm(${index})">▶ Tonton</button>
+                </div>
+            `;
+        });
+    }
+
+    function playFilm(index) {
+        let film = films[index];
+        document.getElementById("playerTitle").textContent = film.title;
+        document.getElementById("playerVideo").src = film.video;
+        document.getElementById("playerDesc").textContent = film.desc;
+        document.getElementById("playerModal").style.display = "flex";
+    }
+
+    function closePlayer() {
+        document.getElementById("playerModal").style.display = "none";
+        document.getElementById("playerVideo").pause();
+    }
+</script>
+
+</body>
+</html>
